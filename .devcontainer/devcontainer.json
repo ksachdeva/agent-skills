@@ -43,7 +43,8 @@
     "ghcr.io/devcontainers-extra/features/ts-node:1": {},
     "ghcr.io/devcontainers-extra/features/ripgrep:1": {},
     "ghcr.io/devcontainers-extra/features/bun:1": {},
-    "ghcr.io/devcontainers/features/sshd:1": {}
+    "ghcr.io/devcontainers/features/sshd:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
   },
   "mounts": [
     "source=devcontainer-zshhistory,target=/commandhistory,type=volume",
