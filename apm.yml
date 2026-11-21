@@ -1,6 +1,6 @@
-name: python-template
+name: agent-skills
 version: 1.0.0
-description: APM project for python-template
+description: APM project for agent-skills
 author: Sachdeva, Kapil
 # Which agent platforms to deploy to.
 # Resolution order: --target flag > this field > auto-detect from filesystem.

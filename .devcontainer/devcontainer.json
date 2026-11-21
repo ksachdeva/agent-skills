@@ -1,5 +1,5 @@
 {
-  "name": "python-template",
+  "name": "agent-skills",
   "dockerFile": "Dockerfile",
   "containerEnv": {
     "LANG": "en_US.UTF-8",
@@ -9,7 +9,7 @@
     "CURL_CA_BUNDLE": "/etc/ssl/certs/ca-certificates.crt",
     "PYTHONPYCACHEPREFIX": "/workspaces/.pycache",
     "REPO_HOST_WORKSPACE_FOLDER": "${localWorkspaceFolder}",
-    "SSH_WORKSPACE": "/workspaces/python-template",
+    "SSH_WORKSPACE": "/workspaces/agent-skills",
     "OPENCODE_DB": "/opencode-storage/opencode.db"
   },
   "remoteEnv": {
@@ -21,7 +21,7 @@
   },
   "runArgs": [
     "--add-host=host.docker.internal:host-gateway",
-    "--name=python-template",
+    "--name=agent-skills",
     "--env-file",
     "${localWorkspaceFolder}/.devcontainer/devcontainer.env"
   ],
