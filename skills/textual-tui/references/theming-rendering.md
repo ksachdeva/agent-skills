@@ -35,6 +35,12 @@ A role name alone does not guarantee contrast. In a measured 8.2.8 check, `$text
 - A custom widget should start as `render()` returning `Content`/a string, sized by CSS. Override `render_line()` (a Line API with `Strip`s) only when profiling shows that rendering many rows is the bottleneck, as in a virtualized custom list or grid.
 - Animate small things on their own timer (`set_interval`) and refresh only the widget that changed (`self.refresh()`), not the screen.
 
+## Custom themes and the DataTable cursor
+
+- A custom `Theme` sets `block-cursor-foreground` / `block-cursor-background` (directly or by default). The focused `DataTable` cursor uses those, so a dark cursor foreground on a tinted row can make the selected row unreadable. Set the cursor explicitly: `#table:focus > .datatable--cursor { background: $primary-muted; color: $text; }`, and the same for the unfocused cursor.
+- By default the cursor's CSS color overrides colored cells (status badges lose their color on the selected row). Pass `cursor_foreground_priority="renderable"` to keep the renderable's colors and use the CSS color only for plain text.
+- Check custom themes for the variables that built-in widgets rely on (`footer-key-foreground`, `border`, `border-blurred`, scrollbar colors) and set them in `Theme.variables` when the defaults clash.
+
 ## Theme-change checklist
 
 Switch the theme while the app runs (`ctrl+p` → "Theme", or `app.theme = ...` in a test) and check custom Rich labels, badges, selected or focused rows, and the command palette. Then repeat the visual review in one light and one dark theme.

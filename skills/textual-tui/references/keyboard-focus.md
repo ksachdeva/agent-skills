@@ -15,6 +15,37 @@
 - Set the initial focus in `on_mount` (or `AUTO_FOCUS` on a screen). Check that the **first keyboard entry** into each pane shows both the frame and a cursor.
 - **`widget.focus()` is deferred.** It runs after pending messages. A request made while the target or an ancestor is `disabled` (or `loading`) is silently dropped. Reveal and enable first, then focus. If the reveal completes later, use `self.call_after_refresh(widget.focus)`. `display: none` hides a widget but does not by itself prevent focus.
 - **One owner decides the focus destination.** When a pane closes for different reasons (Escape, selection committed, toggled), the handler for that *intent* sets focus once. A queued `Hidden` message handler that also moves focus will override it. Test the settled focus after `await pilot.pause()`.
+- **`AUTO_FOCUS = None` on a screen means "inherit the app's"**, and the app default focuses the first focusable widget (often a tab bar). Use `AUTO_FOCUS = ""` to turn it off when the screen focuses its content after loading.
+
+## Switching panes: TabbedContent and ContentSwitcher
+
+Verified on Textual 8.2.8. Switching a pane while the focused widget sits in the pane being hidden is the most common source of focus that lands somewhere surprising, or flickers back:
+
+- A widget in a pane that is not shown yet will not take focus; `focus()` on it is dropped.
+- Hiding a focused widget later triggers Textual's focus reset (`_on_hide` → `blur` → `_reset_focus`), which picks a replacement *after* your own `focus()` call.
+- Focusing a widget inside a `TabPane` posts `TabPane.Focused`, and `TabbedContent` then **sets `active` to that pane**. A stale focus event from the old pane can switch the tab back.
+
+Reliable sequence when switching programmatically and moving focus into the new pane:
+
+```python
+def show_tab(self, tab: str, target: Widget | None = None) -> None:
+    tabs = self.query_one(TabbedContent)
+    if tabs.active == tab:
+        self.call_after_refresh(self._focus_in, tab, target)
+        return
+    self.screen.set_focus(None)          # nothing focused in the pane about to hide
+    self._pending = (tab, target)
+    tabs.active = tab
+
+@on(TabbedContent.TabActivated)
+def _activated(self, event: TabbedContent.TabActivated) -> None:
+    if self._pending and self._pending[0] == event.pane.id:
+        tab, target = self._pending
+        self._pending = None
+        self.call_after_refresh(self._focus_in, tab, target)
+```
+
+Do not assign `tabs.active` directly from a handler and then call `focus()` in the same turn. The same rules apply to a `ContentSwitcher` you drive yourself. These bugs are timing-dependent: run the focus tests several times, under the project's normal test runner, before trusting a pass.
 
 ## Escape unwinds one layer at a time
 

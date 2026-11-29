@@ -44,6 +44,13 @@ Count the real cost: borders (2), padding, scrollbar gutter, margins. Example: a
 - Choose form orientation separately from density. Side-by-side panes may want Name / Value stacked to keep the fields wide enough.
 - **Use the comfortable width.** Density is a budget in both directions: at 120×35 a list that shows only titles in a 40-column pane next to a mostly empty detail wastes the screen. Add the columns the user compares (status, severity, owner, age) as short, right-aligned or muted fields, and drop them by breakpoint class at narrow widths rather than designing only for the cramped size.
 - Reserve a dedicated row for contextual help that changes while typing, so the layout does not bounce.
+- **Docked widgets do not count toward `height: auto`.** A container holding only a docked button collapses to zero height. To push one action to the right of a row, use a `width: 1fr` spacer between the widgets instead of `dock`.
+
+## Tables: DataTable widths and cursor
+
+- `DataTable` columns never share leftover width (there is no `1fr` column). With auto widths, one long cell creates a horizontal scrollbar at the cramped width. Compute widths yourself: measure each column's natural width (header and cells), then grow the last column to fill `table.scrollable_content_region.width` or shrink the widest columns down to a minimum. Add columns with `add_column(label, width=...)`, make cells `Text(..., no_wrap=True, overflow="ellipsis")`, and recompute when that width changes (after a resize, and once the table is first shown: a table in a hidden pane measures 0 wide).
+- Drop secondary columns below a width threshold rather than squeezing every column to a few characters; show the dropped facts in the detail area.
+- Keep at least three data rows visible at the cramped size. A detail area under a table gets `max-height` as a percentage (for example `45%`), and its contents should be compact (one line per item). Offer the full detail in a dialog on Enter.
 
 ## Keep essential cues where truncation can't reach
 

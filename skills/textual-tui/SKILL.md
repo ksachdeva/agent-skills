@@ -21,20 +21,26 @@ Write them down in a short comment or in your reply. They drive every later choi
 
 ### 2. Choose the structure by decision
 
-Read only the reference that matches the decision you face:
+Read only the reference that matches the decision you face. Some apply to almost every real app; read them before writing the code they govern, not after a bug appears:
+
+- The app has **tabs, a `ContentSwitcher`, modals, or loads content after mount** → read `keyboard-focus.md` first. Programmatic pane switches plus focus are the most common timing bug.
+- The app shows a **`DataTable`** → read the table section of `visual-design.md` and the cursor section of `theming-rendering.md`.
+- You **register a custom theme** → read `theming-rendering.md`.
 
 | Decision | Reference |
 | --- | --- |
 | Where state lives, identity vs. index, drafts, and several documents or results | [references/state-ownership.md](references/state-ownership.md) |
 | How sibling panes talk, and where a new feature plugs in | [references/pane-communication.md](references/pane-communication.md) |
 | Slow I/O, workers, stale results, loading vs. status rows, burst updates | [references/background-work.md](references/background-work.md) |
-| Bindings, focus order and return, Escape, modals, palettes and pickers | [references/keyboard-focus.md](references/keyboard-focus.md) |
-| Hierarchy, borders, density, narrow and short sizes, empty, busy, and error states | [references/visual-design.md](references/visual-design.md) |
-| Theme variables, contrast, Rich renderables, custom widgets, theme changes | [references/theming-rendering.md](references/theming-rendering.md) |
-| Pilot tests, resize checks, screenshots, dev console, perf diagnosis | [references/testing-debugging.md](references/testing-debugging.md) |
+| Bindings, focus order and return, Escape, modals, palettes and pickers, switching tabs or panes and focusing inside them | [references/keyboard-focus.md](references/keyboard-focus.md) |
+| Hierarchy, borders, density, narrow and short sizes, empty, busy, and error states, DataTable column widths | [references/visual-design.md](references/visual-design.md) |
+| Theme variables, contrast, Rich renderables, custom widgets, custom themes and the DataTable cursor, theme changes | [references/theming-rendering.md](references/theming-rendering.md) |
+| Pilot tests, resize checks, screenshots (including SVG → PNG for review), dev console, perf diagnosis | [references/testing-debugging.md](references/testing-debugging.md) |
 | About to build a custom widget for large tables, a code editor, dropdown completion, diffs, syntax highlighting, or browser serving | [references/third-party-packages.md](references/third-party-packages.md) |
 
-[examples/workspace.py](examples/workspace.py) is a small, complete, runnable app that applies most of these decisions. [examples/test_workspace.py](examples/test_workspace.py) shows how to test it. Copy patterns from them rather than inventing scaffolding.
+[examples/workspace.py](examples/workspace.py) is a small, complete, runnable app that applies most of these decisions. [examples/test_workspace.py](examples/test_workspace.py) shows how to test it. Read both before scaffolding a new app or screen, and copy patterns from them rather than inventing scaffolding.
+
+**Redesigning an existing app's look?** Restructure the hierarchy (what is framed, what is the reading surface, where status and actions live) before touching colors. Palette or spacing passes on a weak structure rarely satisfy the user.
 
 ### 3. Build with these defaults
 

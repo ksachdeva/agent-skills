@@ -28,6 +28,10 @@ async with app.run_test(size=(100, 30)) as pilot:
 - **Themes:** set `app.theme = "textual-light"` in one test and render.
 - `pilot.click("#id")` exists for mouse paths. Keep keyboard paths primary.
 - Snapshot testing (`pytest-textual-snapshot`, `snap_compare`) catches visual regressions once the design is settled.
+- **Load the real stylesheet in test apps.** A minimal `App` that pushes your screen without `CSS_PATH` lays out with default styles, so region and visibility assertions pass or fail for the wrong reasons. Point `CSS_PATH` at the absolute path of the app's `.tcss`.
+- **Annotations are evaluated at runtime.** Textual inspects the signature of callbacks passed to `call_after_refresh`/`call_later` and of message handlers. A type imported only under `TYPE_CHECKING` and used in such a signature raises `NameError` when the callback runs. Import it at runtime.
+- **Type narrowing in tests:** after `assert isinstance(app.focused, X)`, mypy keeps the narrowed type, and a later `assert app.focused is y` fails type checking as a "non-overlapping identity check". Read focus through a small helper function that returns `Widget | None`.
+- Focus and timing bugs can pass in isolation and fail in the full run. After changing focus logic, run the suite several times with the project's runner.
 
 ## Look at the rendered output
 
@@ -39,6 +43,18 @@ for strip in app.screen._compositor.render_strips():   # private, but handy for 
 ```
 
 Public alternatives: `app.save_screenshot("shot.svg")` or `app.export_screenshot()` (SVG) inside `run_test`. Open the SVG in a browser to judge colors and focus.
+
+When no browser is available (for example, an agent that can only view raster images), convert the SVG to PNG with `resvg-py`, which needs no system libraries. The SVG asks for Fira Code; substitute a monospace font that is installed:
+
+```python
+import resvg_py   # uvx --with resvg-py python to_png.py
+data = svg_path.read_text().replace("Fira Code", "DejaVu Sans Mono")
+png = resvg_py.svg_to_bytes(svg_string=data, font_dirs=["/usr/share/fonts/truetype/dejavu"],
+                            monospace_family="DejaVu Sans Mono")
+svg_path.with_suffix(".png").write_bytes(bytes(png))
+```
+
+Keep a small render script that builds the app with fake data and saves the comfortable, cramped, and narrow sizes in a light and a dark theme, then look at every image after each visual change.
 
 Review each shot against the checklist in [visual-design.md](visual-design.md#review-checklist). A test that passes with the key path working can still hide a picker offscreen, a clipped status, or an unreadable light-theme badge.
 
